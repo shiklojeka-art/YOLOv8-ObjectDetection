@@ -1,0 +1,107 @@
+{
+    "name": "Telegram AI Chat",
+    "settings": {},
+    "nodes": [
+        {
+            "parameters": {
+                "updates": [
+                    "message"
+                ],
+                "additionalFields": {}
+            },
+            "name": "Telegram Trigger",
+            "type": "n8n-nodes-base.telegramTrigger",
+            "typeVersion": 1.1,
+            "position": [
+                460,
+                240
+            ],
+            "credentials": {
+                "telegramApi": {
+                    "id": "wgJCAiVkD8eqsfgM",
+                    "name": "Telegram Bot (AI)"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "method": "POST",
+                "url": "http://host.docker.internal:11434/api/generate",
+                "sendBody": true,
+                "contentType": "json",
+                "bodyParameters": {
+                    "parameters": [
+                        {
+                            "name": "model",
+                            "value": "deepseek-r1:1.5b"
+                        },
+                        {
+                            "name": "prompt",
+                            "value": "={{$json.message.text}}"
+                        },
+                        {
+                            "name": "stream",
+                            "value": "={{false}}"
+                        }
+                    ]
+                },
+                "options": {
+                    "timeout": 60000
+                }
+            },
+            "name": "Ollama Request",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.1,
+            "position": [
+                680,
+                240
+            ]
+        },
+        {
+            "parameters": {
+                "chatId": "={{$node[\"Telegram Trigger\"].json.message.chat.id}}",
+                "text": "={{$json.response}}",
+                "additionalFields": {
+                    "parse_mode": "Markdown"
+                }
+            },
+            "name": "Telegram Response",
+            "type": "n8n-nodes-base.telegram",
+            "typeVersion": 1.1,
+            "position": [
+                900,
+                240
+            ],
+            "credentials": {
+                "telegramApi": {
+                    "id": "wgJCAiVkD8eqsfgM",
+                    "name": "Telegram Bot (AI)"
+                }
+            }
+        }
+    ],
+    "connections": {
+        "Telegram Trigger": {
+            "main": [
+                [
+                    {
+                        "node": "Ollama Request",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Ollama Request": {
+            "main": [
+                [
+                    {
+                        "node": "Telegram Response",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    }
+}

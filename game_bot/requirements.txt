@@ -1,0 +1,6 @@
+ultralytics
+mss
+opencv-python-headless
+pyautogui
+pynput
+numpy
